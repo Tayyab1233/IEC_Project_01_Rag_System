@@ -277,3 +277,31 @@ Follow GEMINI.md and strictly use D:\conda_envs\dsc293_env\python.exe. Replace t
   - [evals/run_eval.py](file:///d:/IEC_Project_01_Rag_System/evals/run_eval.py)
   - [README.md](file:///d:/IEC_Project_01_Rag_System/README.md)
   - [docs/AI_USAGE.md](file:///d:/IEC_Project_01_Rag_System/docs/AI_USAGE.md)
+
+
+### Entry #6: Review and Refine backend/app/config.py
+- **Step / Prompt #**: 6
+- **Date & Time**: 2026-11-29 17:18:30 +05:00
+- **Model & Tool Used**: `Antigravity IDE - Gemini 3.8 Flash High`
+- **Key Configuration/Settings**:
+  - `GENERATION_MODEL`: `gemini-2.5-flash`
+  - `EMBEDDING_MODEL`: `BAAI/bge-m3`
+  - `FALLBACK_EMBEDDING_MODEL`: `models/gemini-embedding-001`
+  - `CHUNK_SIZE`: 450 tokens
+  - `CHUNK_OVERLAP`: 60 tokens
+  - `RETRIEVAL_TOP_K`: 18
+  - `CONTEXT_CHUNKS`: 15
+  - `MIN_SIMILARITY`: 0.25
+  - `MIN_RELEVANCE_SCORE`: 0.25
+  - `RRF_K`: 60
+  - `TEMPERATURE`: 0.1
+  - `MAX_QUESTION_CHARS`: 1000
+  - `API_TIMEOUT_SECONDS`: 30 s
+  - `DEFAULT_INTERPRETER`: `D:\conda_envs\dsc293_env\python.exe`
+- **Exact Prompt Text**:
+```text
+check config.py file is there any error in code file correct it
+```
+- **Files Created/Updated**:
+  - [backend/app/config.py](file:///d:/IEC_Project_01_Rag_System/backend/app/config.py)
+  - [docs/AI_USAGE.md](file:///d:/IEC_Project_01_Rag_System/docs/AI_USAGE.md)

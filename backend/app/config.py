@@ -5,8 +5,10 @@ using pydantic-settings.
 """
 
 from functools import lru_cache
-from typing import Optional
-from pydantic_settings import BaseSettings, SettingsConfigDict     
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
 class Settings(BaseSettings):
     """Application configuration and pinned model definitions."""
 
@@ -65,7 +67,7 @@ class Settings(BaseSettings):
     )
 
 
-@lru_cache()
+@lru_cache
 def get_settings() -> Settings:
     """Return a cached instance of the application settings."""
     return Settings()
