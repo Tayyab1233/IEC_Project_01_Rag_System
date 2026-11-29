@@ -12,6 +12,10 @@ except ImportError:
 
 import gradio as gr
 from fastapi.responses import HTMLResponse
+import torch
+torch.cuda.is_available = lambda: False
+torch.cuda.device_count = lambda: 0
+os.environ.setdefault("EMBEDDING_DEVICE", "cpu")
 from backend.app.main import app
 
 def _gpu_ping() -> str:
