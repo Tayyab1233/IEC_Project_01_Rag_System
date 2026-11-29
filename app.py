@@ -1,6 +1,19 @@
 import asyncio
+import os
+
+os.environ.setdefault("HF_HOME", "/tmp/huggingface")
+os.environ.setdefault("TORCH_HOME", "/tmp/torch")
+os.environ.setdefault("SENTENCE_TRANSFORMERS_HOME", "/tmp/sentence_transformers")
+
 import gradio as gr
-from main import app as fastapi_app
+import uvicorn
+from fastapi.responses import RedirectResponse
+from backend.app.main import app
+
+if not any(getattr(r, "path", None) == "/" for r in app.routes):
+    @app.get("/", include_in_schema=False)
+    def _root_redirect():
+        return RedirectResponse(url="/ui/")
 
 with gr.Blocks(title="Production RAG Service") as demo:
     gr.Markdown(
@@ -12,11 +25,12 @@ with gr.Blocks(title="Production RAG Service") as demo:
 if __name__ == "__main__":
     demo.launch(server_name="0.0.0.0", prevent_thread_lock=True)
     loop = asyncio.new_event_loop()
-    loop.run_until_complete(fastapi_app.router.startup())
-    hidden = {"/docs", "/openapi.json", "/redoc"}
+    loop.run_until_complete(app.router.startup())
+    skip = {"/docs", "/openapi.json", "/redoc"}
     demo.app.router.routes = [
         r for r in demo.app.router.routes
-        if getattr(r, "path", None) not in hidden
+        if getattr(r, "path", "") not in skip
+        and "{path" not in getattr(r, "path", "")
     ]
-    demo.app.mount("/", fastapi_app)
+    demo.app.mount("/", app)
     demo.block_thread()
