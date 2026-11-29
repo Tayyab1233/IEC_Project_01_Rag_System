@@ -9,10 +9,13 @@ Coordinates:
 - Audit logging to SQLite QueryLog.
 """
 
+import asyncio
+import logging
 import time
 import uuid
 from typing import Optional
 
+from fastapi import HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.config import get_settings
@@ -22,6 +25,8 @@ from backend.app.rag.generator import get_generator
 from backend.app.rag.guardrails import RAGGuardrails
 from backend.app.rag.retriever import get_retriever
 from backend.app.schemas import ChatRequest, ChatResponse
+
+logger = logging.getLogger("rag_service.service")
 
 
 async def handle_chat(
@@ -102,13 +107,25 @@ async def handle_chat(
     # 4. Context Isolation (<context> XML encapsulation & tag sanitization)
     context_xml = RAGGuardrails.format_isolated_context(ranked_chunks)
 
-    # 5. Grounded Generation & Inline Citation Extraction
+    # 5. Grounded Generation & Inline Citation Extraction (non-blocking thread pool with timeout)
     generator = get_generator()
-    answer_text, citations, meta = generator.generate(
-        query=request.message,
-        context_xml=context_xml,
-        retrieved_chunks=ranked_chunks,
-    )
+    timeout_sec = float(settings.API_TIMEOUT_SECONDS) if hasattr(settings, "API_TIMEOUT_SECONDS") else 30.0
+    try:
+        answer_text, citations, meta = await asyncio.wait_for(
+            asyncio.to_thread(
+                generator.generate,
+                query=request.message,
+                context_xml=context_xml,
+                retrieved_chunks=ranked_chunks,
+            ),
+            timeout=timeout_sec,
+        )
+    except asyncio.TimeoutError:
+        logger.error(f"Generation timed out after {timeout_sec}s for request {request_id}")
+        raise HTTPException(
+            status_code=status.HTTP_504_GATEWAY_TIMEOUT,
+            detail=f"Generation timed out after {timeout_sec} seconds. Please try again.",
+        )
 
     total_latency_ms = round((time.perf_counter() - start_time) * 1000.0, 2)
 

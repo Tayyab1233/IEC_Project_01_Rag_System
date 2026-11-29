@@ -7,7 +7,7 @@ This document serves as the mandatory, auditable log of all AI prompts, models, 
 ## AI Tools & Configurations Overview
 - **Development Environment**: Antigravity IDE
 - **Core Reasoning Model**: Gemini 3.8 Flash High (`Antigravity IDE - Gemini 3.8 Flash High`)
-- **Generation Model (Runtime)**: `gemini-3.5-flash-lite` (temperature = 0.1, response_mime_type = "application/json")
+- **Generation Model (Runtime)**: `gemini-2.5-flash` (temperature = 0.1, non-blocking async thread execution)
 - **Embedding Model (Runtime)**: `BAAI/bge-m3` dense + sparse hybrid embeddings
 - **Fallback Embedding Model**: `models/gemini-embedding-001` (active if RAM > 6.5 GB)
 - **Vector Database**: Qdrant (local disk storage at `./qdrant_data`, cosine metric)
@@ -238,5 +238,42 @@ Only after writing all files, append Entry #4 to `docs/AI_USAGE.md`, run `D:\con
   - [backend/app/main.py](file:///d:/IEC_Project_01_Rag_System/backend/app/main.py)
   - [tests/test_eval_and_ui.py](file:///d:/IEC_Project_01_Rag_System/tests/test_eval_and_ui.py)
   - [notebooks/03_evaluation_and_error_analysis.ipynb](file:///d:/IEC_Project_01_Rag_System/notebooks/03_evaluation_and_error_analysis.ipynb)
+  - [README.md](file:///d:/IEC_Project_01_Rag_System/README.md)
+  - [docs/AI_USAGE.md](file:///d:/IEC_Project_01_Rag_System/docs/AI_USAGE.md)
+
+
+### Entry #5: Fix Generation Model (gemini-2.5-flash) and Prevent Async Event Loop Blocking
+- **Step / Prompt #**: 5
+- **Date & Time**: 2026-11-29 17:05:00 +05:00
+- **Model & Tool Used**: `Antigravity IDE - Gemini 3.8 Flash High`
+- **Key Configuration/Settings**:
+  - `GENERATION_MODEL`: `gemini-2.5-flash`
+  - `FALLBACK_MODELS`: `["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"]`
+  - `EMBEDDING_MODEL`: `BAAI/bge-m3`
+  - `FALLBACK_EMBEDDING_MODEL`: `models/gemini-embedding-001`
+  - `CHUNK_SIZE`: 450 tokens
+  - `CHUNK_OVERLAP`: 60 tokens
+  - `RETRIEVAL_TOP_K`: 18
+  - `CONTEXT_CHUNKS`: 15
+  - `MIN_SIMILARITY`: 0.25
+  - `MIN_RELEVANCE_SCORE`: 0.25
+  - `RRF_K`: 60
+  - `TEMPERATURE`: 0.1
+  - `MAX_QUESTION_CHARS`: 1000
+  - `API_TIMEOUT_SECONDS`: 30 s
+  - `ASYNC_GENERATION_EXECUTION`: Non-blocking worker thread via `asyncio.to_thread` with `asyncio.wait_for(timeout=30.0)`
+  - `DEFAULT_INTERPRETER`: `D:\conda_envs\dsc293_env\python.exe`
+- **Exact Prompt Text**:
+```text
+Follow GEMINI.md and strictly use D:\conda_envs\dsc293_env\python.exe. Replace the invalid GENERATION_MODEL "gemini-3.8-flash" with "gemini-2.5-flash" in backend/app/config.py (and any UI badge references), ensure backend/app/rag/service.py does not block the async event loop or hang on Gemini API retries, run pytest with D:\conda_envs\dsc293_env\python.exe -m pytest, and push the fix to main so https://tayyab1235-production-rag-service.hf.space/ui/ responds quickly.
+```
+- **Files Created/Updated**:
+  - [backend/app/config.py](file:///d:/IEC_Project_01_Rag_System/backend/app/config.py)
+  - [backend/app/rag/generator.py](file:///d:/IEC_Project_01_Rag_System/backend/app/rag/generator.py)
+  - [backend/app/rag/service.py](file:///d:/IEC_Project_01_Rag_System/backend/app/rag/service.py)
+  - [backend/app/main.py](file:///d:/IEC_Project_01_Rag_System/backend/app/main.py)
+  - [frontend/index.html](file:///d:/IEC_Project_01_Rag_System/frontend/index.html)
+  - [frontend/app.js](file:///d:/IEC_Project_01_Rag_System/frontend/app.js)
+  - [evals/run_eval.py](file:///d:/IEC_Project_01_Rag_System/evals/run_eval.py)
   - [README.md](file:///d:/IEC_Project_01_Rag_System/README.md)
   - [docs/AI_USAGE.md](file:///d:/IEC_Project_01_Rag_System/docs/AI_USAGE.md)

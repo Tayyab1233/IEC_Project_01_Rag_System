@@ -6,9 +6,7 @@ using pydantic-settings.
 
 from functools import lru_cache
 from typing import Optional
-from pydantic_settings import BaseSettings, SettingsConfigDict
-
-
+from pydantic_settings import BaseSettings, SettingsConfigDict     
 class Settings(BaseSettings):
     """Application configuration and pinned model definitions."""
 
@@ -30,7 +28,7 @@ class Settings(BaseSettings):
     ANTHROPIC_API_KEY: str = ""
 
     # Pinned Model IDs & Generation Parameters
-    GENERATION_MODEL: str = "gemini-3.8-flash"
+    GENERATION_MODEL: str = "gemini-2.5-flash"
     EMBEDDING_MODEL: str = "BAAI/bge-m3"
     FALLBACK_EMBEDDING_MODEL: str = "models/gemini-embedding-001"
     TEMPERATURE: float = 0.1

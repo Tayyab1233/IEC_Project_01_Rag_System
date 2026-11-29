@@ -1,7 +1,7 @@
 """Grounded answer generation using Google GenAI SDK.
 
 Enforces:
-- Grounded generation using gemini-3.8-flash with automatic fallback on transient 503/429 errors.
+- Grounded generation using gemini-2.5-flash with automatic fallback on transient 503/429 errors.
 - Strict inline citations formatted as [File: {file_name} | Location: {page_or_section}].
 - Parsing and validation of inline citations against retrieved context chunks.
 - Support for mock generator injection during offline automated testing.
@@ -22,13 +22,9 @@ CITATION_TAG_PATTERN = re.compile(
 )
 
 FALLBACK_MODELS: List[str] = [
-    "gemini-3.8-flash",
-    "gemini-3.7-flash",
-    "gemini-3.5-flash-lite",
-    "gemini-3.6-flash",
-    "gemini-3.5-flash",
-    "gemini-3.1-flash-lite",
-    "gemini-2.5-pro",
+    "gemini-2.5-flash",
+    "gemini-2.0-flash",
+    "gemini-1.5-flash",
 ]
 
 SYSTEM_PROMPT = """You are an accurate, strictly factual assistant for the Production RAG Service.

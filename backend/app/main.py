@@ -126,6 +126,7 @@ def create_app() -> FastAPI:
             status.HTTP_422_UNPROCESSABLE_ENTITY: "UNPROCESSABLE_ENTITY",
             status.HTTP_429_TOO_MANY_REQUESTS: "RATE_LIMIT_EXCEEDED",
             status.HTTP_503_SERVICE_UNAVAILABLE: "SERVICE_UNAVAILABLE",
+            status.HTTP_504_GATEWAY_TIMEOUT: "GATEWAY_TIMEOUT",
         }
         error_code = code_mapping.get(status_code, f"HTTP_{status_code}")
 
