@@ -5,19 +5,29 @@ os.environ.setdefault("HF_HOME", "/tmp/huggingface")
 os.environ.setdefault("TORCH_HOME", "/tmp/torch")
 os.environ.setdefault("SENTENCE_TRANSFORMERS_HOME", "/tmp/sentence_transformers")
 
+try:
+    import spaces
+except ImportError:
+    spaces = None
+
 import gradio as gr
-import uvicorn
-from fastapi.responses import RedirectResponse
+from fastapi.responses import HTMLResponse
 from backend.app.main import app
 
-if not any(getattr(r, "path", None) == "/" for r in app.routes):
-    @app.get("/", include_in_schema=False)
-    def _root_redirect():
-        return RedirectResponse(url="/ui/")
-from fastapi.responses import HTMLResponse
+def _gpu_ping() -> str:
+    return "ZeroGPU runtime ready"
+
+gpu_ping = spaces.GPU(_gpu_ping) if spaces is not None else _gpu_ping
 
 with gr.Blocks(title="Production RAG Service") as demo:
-    gr.Markdown("# Production RAG Service")
+    gr.Markdown(
+        "# Production RAG Service\n"
+        "- **3-Column RAG Workspace:** [`/ui/`](/ui/)\n"
+        "- **Swagger API Documentation:** [`/docs`](/docs)"
+    )
+    ping_btn = gr.Button("Verify ZeroGPU")
+    ping_out = gr.Textbox(label="ZeroGPU Status", interactive=False)
+    ping_btn.click(fn=gpu_ping, outputs=ping_out)
 
 HOME_HTML = (
     "<html><body style='font-family:sans-serif;padding:2rem'>"
