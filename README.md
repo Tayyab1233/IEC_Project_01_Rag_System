@@ -231,3 +231,8 @@ IEC_Project_01_Rag_System/
 ## 📜 License & Compliance
 Built strictly in accordance with **GEMINI.md** guidelines for the IEC Portfolio Project 1.
 All AI usage is audited in [docs/AI_USAGE.md](file:///d:/IEC_Project_01_Rag_System/docs/AI_USAGE.md).
+
+## Live Deployment (Hugging Face Spaces)
+
+- **3-Column RAG Workspace:** https://tayyab1235-production-rag-service.hf.space/ui/
+- **Swagger API Docs:** https://tayyab1235-production-rag-service.hf.space/docs

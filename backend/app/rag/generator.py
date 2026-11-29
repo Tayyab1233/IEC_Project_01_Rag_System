@@ -24,7 +24,6 @@ CITATION_TAG_PATTERN = re.compile(
 FALLBACK_MODELS: List[str] = [
     "gemini-2.5-flash",
     "gemini-2.0-flash",
-    "gemini-1.5-flash",
 ]
 
 SYSTEM_PROMPT = """You are an accurate, strictly factual assistant for the Production RAG Service.
