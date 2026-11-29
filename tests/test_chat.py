@@ -30,7 +30,7 @@ def mock_grounded_generator(query: str, context_xml: str) -> Tuple[str, Dict[str
         answer = f"According to the documentation {primary_tag}, the requested details are specified in the system guidelines."
 
     meta = {
-        "model": "gemini-2.5-flash",
+        "model": "gemini-3.5-flash-lite",
         "prompt_tokens": 120,
         "completion_tokens": 25,
         "total_tokens": 145,

@@ -7,7 +7,7 @@ This document serves as the mandatory, auditable log of all AI prompts, models, 
 ## AI Tools & Configurations Overview
 - **Development Environment**: Antigravity IDE
 - **Core Reasoning Model**: Gemini 3.8 Flash High (`Antigravity IDE - Gemini 3.8 Flash High`)
-- **Generation Model (Runtime)**: `gemini-2.5-flash` (temperature = 0.1, non-blocking async thread execution)
+- **Generation Model (Runtime)**: `gemini-3.5-flash-lite` (temperature = 0.1, non-blocking async thread execution)
 - **Embedding Model (Runtime)**: `BAAI/bge-m3` dense + sparse hybrid embeddings
 - **Fallback Embedding Model**: `models/gemini-embedding-001` (active if RAM > 6.5 GB)
 - **Vector Database**: Qdrant (local disk storage at `./qdrant_data`, cosine metric)
@@ -304,4 +304,47 @@ check config.py file is there any error in code file correct it
 ```
 - **Files Created/Updated**:
   - [backend/app/config.py](file:///d:/IEC_Project_01_Rag_System/backend/app/config.py)
+  - [docs/AI_USAGE.md](file:///d:/IEC_Project_01_Rag_System/docs/AI_USAGE.md)
+
+
+### Entry #7: Model ID Audit, Retired Model Replacement, and Rubric B8 Deployment Links
+- **Step / Prompt #**: 7
+- **Date & Time**: 2026-11-29 18:04:30 +05:00
+- **Model & Tool Used**: `Antigravity IDE - Gemini 3.8 Flash High`
+- **Key Configuration/Settings**:
+  - `GENERATION_MODEL`: `gemini-3.5-flash-lite` (verified active via live API; eliminated retired models that threw 404 NOT_FOUND)
+  - `FALLBACK_MODELS`: `["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.6-flash", "gemini-3.8-flash"]`
+  - `EMBEDDING_MODEL`: `BAAI/bge-m3`
+  - `FALLBACK_EMBEDDING_MODEL`: `models/gemini-embedding-001`
+  - `CHUNK_SIZE`: 450 tokens
+  - `CHUNK_OVERLAP`: 60 tokens
+  - `RETRIEVAL_TOP_K`: 18
+  - `CONTEXT_CHUNKS`: 15
+  - `MIN_SIMILARITY`: 0.25
+  - `MIN_RELEVANCE_SCORE`: 0.25
+  - `RRF_K`: 60
+  - `TEMPERATURE`: 0.1
+  - `MAX_QUESTION_CHARS`: 1000
+  - `API_TIMEOUT_SECONDS`: 30 s
+  - `DEFAULT_INTERPRETER`: `D:\conda_envs\dsc293_env\python.exe`
+  - `LIVE_UI_URL`: `https://tayyab1235-production-rag-service.hf.space/ui/`
+  - `LIVE_DOCS_URL`: `https://tayyab1235-production-rag-service.hf.space/docs`
+- **Exact Prompt Text**:
+```text
+Follow GEMINI.md and strictly use D:\conda_envs\dsc293_env\python.exe. Do a full project audit and fix:
+
+Inspect backend/app/rag/generator.py and all of backend/ for any retired or invalid Gemini model IDs (including gemini-1.5-flash or gemini-2.0-flash in FALLBACK_MODELS or defaults) and ensure generation uses a valid model ID without 404 NOT_FOUND errors or event-loop blocking.
+
+Verify README.md includes the live Hugging Face Space URLs (https://tayyab1235-production-rag-service.hf.space/ui/ and https://tayyab1235-production-rag-service.hf.space/docs) for Rubric B8, and do not modify requirements.txt (M14).
+
+Run D:\conda_envs\dsc293_env\python.exe -m pytest -q, log the audit in docs/AI_USAGE.md, and commit and push to main.
+```
+- **Files Created/Updated**:
+  - [backend/app/config.py](file:///d:/IEC_Project_01_Rag_System/backend/app/config.py)
+  - [backend/app/rag/generator.py](file:///d:/IEC_Project_01_Rag_System/backend/app/rag/generator.py)
+  - [frontend/index.html](file:///d:/IEC_Project_01_Rag_System/frontend/index.html)
+  - [frontend/app.js](file:///d:/IEC_Project_01_Rag_System/frontend/app.js)
+  - [evals/run_eval.py](file:///d:/IEC_Project_01_Rag_System/evals/run_eval.py)
+  - [tests/test_chat.py](file:///d:/IEC_Project_01_Rag_System/tests/test_chat.py)
+  - [README.md](file:///d:/IEC_Project_01_Rag_System/README.md)
   - [docs/AI_USAGE.md](file:///d:/IEC_Project_01_Rag_System/docs/AI_USAGE.md)

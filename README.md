@@ -3,11 +3,16 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?logo=fastapi)](https://fastapi.tiangolo.com)
 [![Qdrant](https://img.shields.io/badge/VectorDB-Qdrant_Local-DC2626)](https://qdrant.tech)
 [![SQLite](https://img.shields.io/badge/SQLite-WAL_Mode-003B57?logo=sqlite)](https://www.sqlite.org)
-[![Gemini](https://img.shields.io/badge/LLM-Gemini_2.5_Flash-4285F4?logo=google)](https://deepmind.google/technologies/gemini)
+[![Gemini](https://img.shields.io/badge/LLM-Gemini_3.5_Flash_Lite-4285F4?logo=google)](https://deepmind.google/technologies/gemini)
 [![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python)](https://python.org)
+[![Live Demo](https://img.shields.io/badge/Hugging%20Face-Live%20Space-FFD21E?logo=huggingface)](https://tayyab1235-production-rag-service.hf.space/ui/)
 
 **IEC Portfolio Project 1 - Production RAG Service**  
 An enterprise-grade, multi-tenant Retrieval-Augmented Generation (RAG) platform featuring **PyMuPDF table extraction**, **standalone label-merging chunking**, **BGE-M3 + Okapi BM25 Reciprocal Rank Fusion (RRF)**, **security guardrails**, **grounded Gemini generation with inline citations**, and an **interactive single-page Web UI**.
+
+> **🌐 Live Deployment (Hugging Face Spaces - Rubric B8)**:
+> - **Interactive 3-Column Web UI**: [https://tayyab1235-production-rag-service.hf.space/ui/](https://tayyab1235-production-rag-service.hf.space/ui/)
+> - **Interactive Swagger API Docs**: [https://tayyab1235-production-rag-service.hf.space/docs](https://tayyab1235-production-rag-service.hf.space/docs)
 
 ---
 
@@ -47,7 +52,7 @@ flowchart TD
     subgraph GenerationLayer["Grounded Generation"]
         ThresholdCheck -- "No (Insufficient)" --> Refusal["Structured Refusal (refused=True)"]
         ThresholdCheck -- "Yes" --> ContextPack["Isolated XML Context (<context>)"]
-        ContextPack --> LLM["Google GenAI (gemini-2.5-flash, temp=0.1)"]
+        ContextPack --> LLM["Google GenAI (gemini-3.5-flash-lite, temp=0.1)"]
         LLM --> CitationParser["Citation Parser ([File: ... | Location: ...])"]
         CitationParser --> Response["Grounded Answer + Citations + Audit Log"]
     end
@@ -82,7 +87,7 @@ flowchart TD
 - **Context Isolation**: Encapsulates chunks inside `<context>` XML tags with system instructions treating chunk text as untrusted data; sanitizes delimiter collision tags.
 
 ### 6. Grounded Generation & Citation Verification
-- Powered by `google-genai` SDK with model `gemini-2.5-flash` at `temperature=0.1`.
+- Powered by `google-genai` SDK with model `gemini-3.5-flash-lite` at `temperature=0.1`.
 - Enforces and extracts inline citations formatted as `[File: {file_name} | Location: {page_or_section}]`.
 
 ---
@@ -232,7 +237,7 @@ IEC_Project_01_Rag_System/
 Built strictly in accordance with **GEMINI.md** guidelines for the IEC Portfolio Project 1.
 All AI usage is audited in [docs/AI_USAGE.md](file:///d:/IEC_Project_01_Rag_System/docs/AI_USAGE.md).
 
-## Live Deployment (Hugging Face Spaces)
+## 🌐 Live Deployment (Hugging Face Spaces - Rubric B8)
 
-- **3-Column RAG Workspace:** https://tayyab1235-production-rag-service.hf.space/ui/
-- **Swagger API Docs:** https://tayyab1235-production-rag-service.hf.space/docs
+- **Interactive 3-Column RAG Workspace**: [https://tayyab1235-production-rag-service.hf.space/ui/](https://tayyab1235-production-rag-service.hf.space/ui/)
+- **Interactive Swagger API Documentation**: [https://tayyab1235-production-rag-service.hf.space/docs](https://tayyab1235-production-rag-service.hf.space/docs)
