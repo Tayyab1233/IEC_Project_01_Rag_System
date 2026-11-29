@@ -22,11 +22,7 @@ with gr.Blocks(title="Production RAG Service") as demo:
         "- **Swagger API Documentation:** [`/docs`](/docs)"
     )
 
-if __name__ == "__main__":
-    demo.launch(server_name="0.0.0.0", prevent_thread_lock=True)
-    loop = asyncio.new_event_loop()
-    ctx = app.router.lifespan_context(app)
-    loop.run_until_complete(ctx.__aenter__())
+def wire_fastapi() -> None:
     skip = {"/docs", "/openapi.json", "/redoc"}
     demo.app.router.routes = [
         r for r in demo.app.router.routes
@@ -34,4 +30,15 @@ if __name__ == "__main__":
         and "{path" not in getattr(r, "path", "")
     ]
     demo.app.mount("/", app)
+
+if __name__ == "__main__":
+    demo.launch(
+        server_name="0.0.0.0",
+        ssr_mode=False,
+        prevent_thread_lock=True,
+    )
+    loop = asyncio.new_event_loop()
+    ctx = app.router.lifespan_context(app)
+    loop.run_until_complete(ctx.__aenter__())
+    wire_fastapi()
     demo.block_thread()
