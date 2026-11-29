@@ -25,7 +25,8 @@ with gr.Blocks(title="Production RAG Service") as demo:
 if __name__ == "__main__":
     demo.launch(server_name="0.0.0.0", prevent_thread_lock=True)
     loop = asyncio.new_event_loop()
-    loop.run_until_complete(app.router.startup())
+    ctx = app.router.lifespan_context(app)
+    loop.run_until_complete(ctx.__aenter__())
     skip = {"/docs", "/openapi.json", "/redoc"}
     demo.app.router.routes = [
         r for r in demo.app.router.routes
