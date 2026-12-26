@@ -150,6 +150,15 @@ class ChatCitation(BaseModel):
     snippet: str = Field(..., description="Context snippet supporting the citation")
 
 
+class WebSource(BaseModel):
+    """Structured web search source returned by Tavily (kept separate from doc_citations)."""
+
+    title: str = Field(..., description="Title of the web page")
+    url: str = Field(..., description="Clickable URL of the web page")
+    snippet: str = Field(..., description="Relevant snippet extracted from the web page")
+    score: Optional[float] = Field(default=None, description="Tavily relevance score if provided")
+
+
 class RetrievedChunkMetadata(BaseModel):
     """Metadata and scoring for a retrieved chunk evaluated during RRF."""
 
@@ -170,22 +179,49 @@ class ChatResponse(BaseModel):
     answer: str = Field(..., description="Grounded response or refusal message")
     refused: bool = Field(
         default=False,
-        description="True if query was refused due to insufficient evidence",
+        description="True if neither documents nor web search provided reliable evidence",
     )
     refusal_reason: Optional[str] = Field(
         default=None,
         description="Detailed explanation if query was refused",
     )
+    doc_citations: List[ChatCitation] = Field(
+        default_factory=list,
+        description="Document citations supporting the answer (never contains web URLs)",
+    )
     citations: List[ChatCitation] = Field(
         default_factory=list,
-        description="Source citations supporting the answer",
+        description="Document citations alias for backward compatibility",
+    )
+    web_sources: List[WebSource] = Field(
+        default_factory=list,
+        description="Web search sources returned by Tavily (kept strictly separate from doc_citations)",
+    )
+    used_web_search: bool = Field(
+        default=False,
+        description="True if the LLM invoked the web_search tool via native tool calling",
+    )
+    search_query: Optional[str] = Field(
+        default=None,
+        description="Search query issued by the LLM when web_search was invoked",
+    )
+    web_search_latency_ms: Optional[float] = Field(
+        default=None,
+        description="Latency of the Tavily web_search call in milliseconds",
     )
     retrieved_chunks: List[RetrievedChunkMetadata] = Field(
         default_factory=list,
         description="Top retrieved context chunks evaluated",
     )
     model: str = Field(..., description="LLM model identifier used for generation")
-    latency_ms: float = Field(..., description="Total execution latency in milliseconds")
+    total_latency_ms: float = Field(
+        ...,
+        description="Total end-to-end execution latency in milliseconds",
+    )
+    latency_ms: float = Field(
+        ...,
+        description="Total execution latency in milliseconds (alias of total_latency_ms)",
+    )
     prompt_tokens: Optional[int] = Field(default=None, description="Input prompt token count")
     completion_tokens: Optional[int] = Field(default=None, description="Output completion token count")
     total_tokens: Optional[int] = Field(default=None, description="Total tokens consumed")

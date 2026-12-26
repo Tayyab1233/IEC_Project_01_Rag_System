@@ -86,9 +86,11 @@ flowchart TD
 - **Evidence Threshold**: Rejects unsupported queries when top candidate score falls below `MIN_RELEVANCE_SCORE` ($0.25$) with `refused=True`, eliminating hallucinations.
 - **Context Isolation**: Encapsulates chunks inside `<context>` XML tags with system instructions treating chunk text as untrusted data; sanitizes delimiter collision tags.
 
-### 6. Grounded Generation & Citation Verification
-- Powered by `google-genai` SDK with model `gemini-3.5-flash-lite` at `temperature=0.1`.
-- Enforces and extracts inline citations formatted as `[File: {file_name} | Location: {page_or_section}]`.
+### 6. Grounded Generation, Native Web Search & Citation Verification
+- Powered by `google-genai` SDK with model `gemini-3.5-flash-lite` at `temperature=0.1` and native Gemini function calling (`web_search` tool via `TavilyClient` with `search_depth="basic"`).
+- No hardcoded similarity thresholds or keyword rules decide web search: the LLM autonomously chooses docs-only (`doc_citations`), Tavily `web_search` (`web_sources`), or clear refusal.
+- Raw Tavily output is wrapped inside `<web_results_data>...</web_results_data>` with delimiter-tag escaping to block prompt injection.
+- `doc_citations` (`[File: {file_name} | Location: {page_or_section}]`) and `web_sources` (clickable URLs) are strictly separated in both API responses and the 3-column Web UI.
 
 ---
 
@@ -101,7 +103,7 @@ D:\conda_envs\dsc293_env\python.exe
 ```
 
 ### 1. Environment Configuration
-Copy `.env.example` to `.env` and provide your Google Gemini API key:
+Copy `.env.example` to `.env` and provide your Google Gemini and Tavily API keys:
 ```bash
 copy .env.example .env
 ```
@@ -109,9 +111,12 @@ Ensure `.env` contains:
 ```env
 GEMINI_API_KEY=your_gemini_api_key_here
 ANTHROPIC_API_KEY=
+TAVILY_API_KEY=your_tavily_api_key_here
 JWT_SECRET=production_super_secret_jwt_key
 APP_ENV=development
 ```
+
+> **Branch**: Active Agentic Web Search development lives on `feature/web-search-agent`. See [DESIGN.md](file:///d:/IEC_Project_01_Rag_System/DESIGN.md) and [EVAL.md](file:///d:/IEC_Project_01_Rag_System/EVAL.md) for architecture decisions and evaluation metrics.
 
 ### 2. Run the Service
 Start the FastAPI server via Uvicorn:
@@ -128,21 +133,24 @@ Access the application:
 ## 🧪 Testing & Evaluation
 
 ### Run Automated Unit & Integration Tests
-Execute the comprehensive 21-test suite:
+Execute the comprehensive 28-test suite (Tavily & Gemini mocked in unit tests; zero live API credits used):
 ```powershell
 & "D:\conda_envs\dsc293_env\python.exe" -m pytest -v
 ```
 
-### Run the RAG Evaluation Harness
-Run the 15-case golden evaluation dataset in offline or live mode:
+### Run the RAG & Agentic Web Search Evaluation Harnesses
+Run the 15-case core RAG evaluation dataset or the 12-case Assignment 07 Agentic Web Search evaluation (`user_a` / `Portfolio_Pulse.docx`):
 ```powershell
 # Offline zero-quota mode (mock LLM / deterministic judge)
 & "D:\conda_envs\dsc293_env\python.exe" evals/run_eval.py --offline
 
 # Live mode with Gemini API (sleep 3.0s between requests)
 & "D:\conda_envs\dsc293_env\python.exe" evals/run_eval.py --sleep-seconds 3.0
+
+# Assignment 07: Live Agentic Web Search eval (requires TAVILY_API_KEY in .env)
+& "D:\conda_envs\dsc293_env\python.exe" evals/run_web_eval.py --user-id user_a --sleep-seconds 2.0
 ```
-Reports are automatically saved to `evals/results/eval_report.json` and `evals/results/eval_report.md`.
+Reports are saved to `evals/results/eval_report.json`, `evals/results/eval_report.md`, `evals/results/web_eval_report.json`, and `evals/results/web_eval_report.md`.
 
 ---
 

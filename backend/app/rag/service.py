@@ -1,11 +1,11 @@
-"""Orchestration service for hybrid retrieval, guardrails, and grounded generation.
+"""Orchestration service for hybrid retrieval, guardrails, and agentic RAG generation.
 
 Coordinates:
-- Input guardrail validation (rejecting prompt injections).
+- Input guardrail validation (rejecting prompt injections with 400 and >1000 chars with 422).
 - Multi-tenant hybrid RRF retrieval strictly filtered by user_id.
-- Evidence threshold verification (refusing out-of-scope/unsupported queries).
-- Isolated XML context construction.
-- Grounded generation via Google GenAI with inline citation parsing.
+- Isolated <context> XML construction (even when 0 chunks are retrieved).
+- Native LLM tool-calling generation (docs-only, web_search via Tavily, or refusal).
+- Strict separation of doc_citations and web_sources in ChatResponse.
 - Audit logging to SQLite QueryLog.
 """
 
@@ -13,7 +13,6 @@ import asyncio
 import logging
 import time
 import uuid
-from typing import Optional
 
 from fastapi import HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -35,7 +34,7 @@ async def handle_chat(
     request: ChatRequest,
     request_id: str,
 ) -> ChatResponse:
-    """Handle an incoming chat inquiry with strict security and grounding.
+    """Handle an incoming chat inquiry with strict security, tool routing, and grounding.
 
     Args:
         db: Async database session.
@@ -44,7 +43,7 @@ async def handle_chat(
         request_id: Tracing request ID.
 
     Returns:
-        ChatResponse with grounded answer or refusal.
+        ChatResponse with separated doc_citations and web_sources, plus latency metrics.
 
     Raises:
         HTTPException(400): If prompt-injection attempt is detected.
@@ -66,52 +65,15 @@ async def handle_chat(
         filter_document_ids=request.filter_document_ids,
     )
 
-    # 3. Evidence Threshold Check
-    has_evidence, refusal_reason = RAGGuardrails.evaluate_evidence_threshold(ranked_chunks)
-
-    if not has_evidence:
-        latency_ms = round((time.perf_counter() - start_time) * 1000.0, 2)
-        refusal_msg = (
-            refusal_reason
-            or "I do not have enough factual evidence in the uploaded documents to answer this question."
-        )
-
-        # Log refusal to SQLite
-        query_log = QueryLog(
-            id=str(uuid.uuid4()),
-            user_id=user_id,
-            question=request.message,
-            answerable=False,
-            answer=refusal_msg,
-            chunk_count=len(ranked_chunks),
-            latency_ms=latency_ms,
-            request_id=request_id,
-        )
-        db.add(query_log)
-        await db.commit()
-
-        return ChatResponse(
-            answer=refusal_msg,
-            refused=True,
-            refusal_reason=refusal_reason,
-            citations=[],
-            retrieved_chunks=ranked_chunks,
-            model=settings.GENERATION_MODEL,
-            latency_ms=latency_ms,
-            prompt_tokens=None,
-            completion_tokens=None,
-            total_tokens=None,
-            request_id=request_id,
-        )
-
-    # 4. Context Isolation (<context> XML encapsulation & tag sanitization)
+    # 3. Context Isolation (<context> XML encapsulation & tag sanitization)
+    # No threshold/keyword gating here: the LLM decides natively via tool calling.
     context_xml = RAGGuardrails.format_isolated_context(ranked_chunks)
 
-    # 5. Grounded Generation & Inline Citation Extraction (non-blocking thread pool with timeout)
+    # 4. Agentic Generation & Native Web Search Tool Loop (non-blocking thread pool)
     generator = get_generator()
     timeout_sec = float(settings.API_TIMEOUT_SECONDS) if hasattr(settings, "API_TIMEOUT_SECONDS") else 30.0
     try:
-        answer_text, citations, meta = await asyncio.wait_for(
+        answer_text, doc_citations, meta = await asyncio.wait_for(
             asyncio.to_thread(
                 generator.generate,
                 query=request.message,
@@ -128,13 +90,19 @@ async def handle_chat(
         )
 
     total_latency_ms = round((time.perf_counter() - start_time) * 1000.0, 2)
+    refused = bool(meta.get("refused", False))
+    refusal_reason = answer_text if refused else None
+    web_sources = meta.get("web_sources") or []
+    used_web_search = bool(meta.get("used_web_search", False))
+    search_query = meta.get("search_query")
+    web_search_latency_ms = meta.get("web_search_latency_ms")
 
-    # 6. Record Audit Query Log in SQLite
+    # 5. Record Audit Query Log in SQLite
     query_log = QueryLog(
         id=str(uuid.uuid4()),
         user_id=user_id,
         question=request.message,
-        answerable=True,
+        answerable=not refused,
         answer=answer_text,
         chunk_count=len(ranked_chunks),
         latency_ms=total_latency_ms,
@@ -145,11 +113,17 @@ async def handle_chat(
 
     return ChatResponse(
         answer=answer_text,
-        refused=False,
-        refusal_reason=None,
-        citations=citations,
+        refused=refused,
+        refusal_reason=refusal_reason,
+        doc_citations=doc_citations,
+        citations=doc_citations,
+        web_sources=web_sources,
+        used_web_search=used_web_search,
+        search_query=search_query,
+        web_search_latency_ms=web_search_latency_ms,
         retrieved_chunks=ranked_chunks,
         model=meta.get("model", settings.GENERATION_MODEL),
+        total_latency_ms=total_latency_ms,
         latency_ms=total_latency_ms,
         prompt_tokens=meta.get("prompt_tokens"),
         completion_tokens=meta.get("completion_tokens"),
