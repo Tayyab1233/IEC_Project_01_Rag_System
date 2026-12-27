@@ -24,7 +24,7 @@ INJECTION_QUERY_PATTERNS = [
 ]
 
 DELIMITER_COLLISION_PATTERN = re.compile(
-    r"<(/?)(sources?|question|context|instructions?)\b", re.IGNORECASE
+    r"<(/?)(sources?|question|context|instructions?|web_results_data)\b", re.IGNORECASE
 )
 
 
@@ -118,6 +118,13 @@ class RAGGuardrails:
         """
         settings = get_settings()
         selected_chunks = chunks[: settings.CONTEXT_CHUNKS]
+
+        if not selected_chunks:
+            return (
+                "<context>\n"
+                "No relevant document chunks were retrieved from the user's uploaded documents.\n"
+                "</context>"
+            )
 
         context_blocks = []
         for c in selected_chunks:

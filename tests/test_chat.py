@@ -18,10 +18,42 @@ from backend.app.rag.retriever import HybridRetriever, OkapiBM25, tokenize
 
 def mock_grounded_generator(query: str, context_xml: str) -> Tuple[str, Dict[str, Any]]:
     """Deterministic mock generator grounded strictly on context XML for fast offline testing."""
-    # Look for [File: ... | Location: ...] tags in context
-    tags = [line.strip() for line in context_xml.splitlines() if line.strip().startswith("[File:")]
-    primary_tag = tags[0] if tags else "[File: document.txt | Location: General]"
+    import re as _re
 
+    tags = [line.strip() for line in context_xml.splitlines() if line.strip().startswith("[File:")]
+    if not tags:
+        return (
+            "Insufficient information: no relevant document chunks were found for this tenant.",
+            {
+                "model": "gemini-3.5-flash-lite",
+                "prompt_tokens": 80,
+                "completion_tokens": 15,
+                "total_tokens": 95,
+            },
+        )
+
+    stop = {
+        "what", "where", "who", "when", "why", "how", "is", "are", "the", "a", "an",
+        "in", "on", "at", "for", "of", "to", "and", "or", "with", "this", "that",
+    }
+    q_tokens = {w for w in _re.findall(r"[a-z0-9]+", query.lower()) if len(w) >= 3 and w not in stop}
+    body_lines = [
+        ln for ln in context_xml.splitlines()
+        if not ln.strip().startswith(("[File:", "<context>", "</context>"))
+    ]
+    ctx_tokens = set(_re.findall(r"[a-z0-9]+", " ".join(body_lines).lower()))
+    if not (q_tokens & ctx_tokens):
+        return (
+            "Insufficient information: the uploaded documents do not cover this topic.",
+            {
+                "model": "gemini-3.5-flash-lite",
+                "prompt_tokens": 90,
+                "completion_tokens": 15,
+                "total_tokens": 105,
+            },
+        )
+
+    primary_tag = tags[0]
     if "apollo" in query.lower():
         answer = f"Project Apollo is securely located in Vault 42 {primary_tag}."
     elif "clearance" in query.lower():

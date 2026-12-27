@@ -83,6 +83,7 @@
                 <div class="chat-badges">
                     <span class="badge badge-accent">gemini-3.5-flash-lite</span>
                     <span class="badge badge-outline">BGE-M3 + BM25 RRF</span>
+                    <span class="badge badge-web">Tavily Web Tool</span>
                 </div>
             </div>
 
@@ -129,18 +130,18 @@
     
 
     
-      <!-- Right Panel: Retrieved Chunks History -->
+      <!-- Right Panel: Retrieved Chunks & Web Sources Inspector -->
       <aside class="panel chunks-history-panel" id="chunks-history-panel">
         <div class="panel-header">
           <div class="panel-title-group">
-            <h2>Retrieved Chunks History</h2>
+            <h2>Chunks &amp; Web Sources</h2>
             <span class="badge" id="history-turn-count">0 Turns</span>
           </div>
-          <button type="button" class="btn-ghost-sm" id="clear-chunk-history-btn" title="Clear chunk history">Clear</button>
+          <button type="button" class="btn-ghost-sm" id="clear-chunk-history-btn" title="Clear evidence history">Clear</button>
         </div>
         <div class="chunks-history-list" id="chunks-history-list">
           <div class="empty-history-state">
-            <p>Submit a grounded query to inspect and track retrieved evidence chunks, relevance scores, and source citations across turns.</p>
+            <p>Submit a query to inspect retrieved document chunks alongside separate Tavily web search sources across turns.</p>
           </div>
         </div>
       </aside>

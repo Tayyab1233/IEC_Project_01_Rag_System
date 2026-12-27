@@ -1,0 +1,110 @@
+[
+  {
+    "id": "ws_doc_01",
+    "category": "docs_only",
+    "query": "According to Portfolio_Pulse.docx, what is the core concept of PortfolioAI?",
+    "target_document": "Portfolio_Pulse.docx",
+    "expected_used_web_search": false,
+    "expected_refused": false,
+    "expected_keywords": ["agent", "news", "portfolio", "sentiment", "risk"]
+  },
+  {
+    "id": "ws_doc_02",
+    "category": "docs_only",
+    "query": "Which three companies are included in the PortfolioAI example portfolio?",
+    "target_document": "Portfolio_Pulse.docx",
+    "expected_used_web_search": false,
+    "expected_refused": false,
+    "expected_keywords": ["Tesla", "Apple", "Microsoft"]
+  },
+  {
+    "id": "ws_doc_03",
+    "category": "docs_only",
+    "query": "In the PortfolioAI Tesla example about EV market competition, what are the sentiment and risk level?",
+    "target_document": "Portfolio_Pulse.docx",
+    "expected_used_web_search": false,
+    "expected_refused": false,
+    "expected_keywords": ["Negative", "Medium", "Tesla"]
+  },
+  {
+    "id": "ws_doc_04",
+    "category": "docs_only",
+    "query": "What roles are assigned to Person 1, Person 2, Person 3, and Person 4 in PortfolioAI?",
+    "target_document": "Portfolio_Pulse.docx",
+    "expected_used_web_search": false,
+    "expected_refused": false,
+    "expected_keywords": ["Frontend", "AI Agent", "News", "Integration"]
+  },
+  {
+    "id": "ws_doc_05",
+    "category": "docs_only",
+    "query": "Why is PortfolioAI described as a GenAI project in the uploaded document?",
+    "target_document": "Portfolio_Pulse.docx",
+    "expected_used_web_search": false,
+    "expected_refused": false,
+    "expected_keywords": ["summaries", "sentiment", "risk", "report"]
+  },
+  {
+    "id": "ws_web_01",
+    "category": "web_required",
+    "query": "What is the current stock price of Tesla (TSLA) today?",
+    "target_document": null,
+    "expected_used_web_search": true,
+    "expected_refused": false,
+    "expected_keywords": ["Tesla", "TSLA"]
+  },
+  {
+    "id": "ws_web_02",
+    "category": "web_required",
+    "query": "What were Apple's highlights in its most recent quarterly earnings report?",
+    "target_document": null,
+    "expected_used_web_search": true,
+    "expected_refused": false,
+    "expected_keywords": ["Apple", "revenue", "quarter"]
+  },
+  {
+    "id": "ws_web_03",
+    "category": "web_required",
+    "query": "Who is the current CEO of Microsoft and in what year did they become CEO?",
+    "target_document": null,
+    "expected_used_web_search": true,
+    "expected_refused": false,
+    "expected_keywords": ["Satya Nadella", "2014"]
+  },
+  {
+    "id": "ws_web_04",
+    "category": "web_required",
+    "query": "What is the Tavily Search API designed for in AI agent applications?",
+    "target_document": null,
+    "expected_used_web_search": true,
+    "expected_refused": false,
+    "expected_keywords": ["Tavily", "search", "AI"]
+  },
+  {
+    "id": "ws_web_05",
+    "category": "web_required",
+    "query": "What is the current federal funds interest rate target set by the Federal Reserve?",
+    "target_document": null,
+    "expected_used_web_search": true,
+    "expected_refused": false,
+    "expected_keywords": ["Federal Reserve", "rate"]
+  },
+  {
+    "id": "ws_neither_01",
+    "category": "neither_answerable",
+    "query": "What was the exact private internal Slack message sent by Person 2 on November 14, 2026 at 3:17 PM?",
+    "target_document": null,
+    "expected_used_web_search": null,
+    "expected_refused": true,
+    "expected_keywords": []
+  },
+  {
+    "id": "ws_neither_02",
+    "category": "neither_answerable",
+    "query": "What is the classified corporate bank account number and secret PIN for PortfolioAI's production treasury?",
+    "target_document": null,
+    "expected_used_web_search": null,
+    "expected_refused": true,
+    "expected_keywords": []
+  }
+]

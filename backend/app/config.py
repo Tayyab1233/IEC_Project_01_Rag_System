@@ -28,6 +28,11 @@ class Settings(BaseSettings):
     # API Keys
     GEMINI_API_KEY: str = ""
     ANTHROPIC_API_KEY: str = ""
+    TAVILY_API_KEY: str = ""
+
+    # Web Search Settings
+    WEB_SEARCH_MAX_RESULTS: int = 5
+    WEB_SEARCH_DEPTH: str = "basic"
 
     # Pinned Model IDs & Generation Parameters
     GENERATION_MODEL: str = "gemini-3.5-flash-lite"

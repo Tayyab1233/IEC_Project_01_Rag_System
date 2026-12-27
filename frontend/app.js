@@ -260,29 +260,66 @@ document.addEventListener("DOMContentLoaded", () => {
             '<span class="citation-pill">📄 $1 &bull; $2</span>'
         );
 
-        const latencyBadge = `<span class="badge badge-outline">${data.latency_ms || 0}ms</span>`;
-        const modelBadge = `<span class="badge badge-accent">${data.model || "gemini-3.5-flash-lite"}</span>`;
-        const chunksCount = data.retrieved_chunks ? data.retrieved_chunks.length : 0;
+        const totalLatency = data.total_latency_ms ?? data.latency_ms ?? 0;
+        const latencyBadge = `<span class="badge badge-outline">${totalLatency}ms</span>`;
+        const modelBadge = `<span class="badge badge-accent">${escapeHtml(data.model || "gemini-3.5-flash-lite")}</span>`;
+        const webBadge = data.used_web_search
+            ? `<span class="badge badge-web">🌐 Web Search (${data.web_search_latency_ms ?? 0}ms)</span>`
+            : `<span class="badge badge-outline">📄 Docs Only</span>`;
 
-        let chunksInspectionHtml = "";
-        if (chunksCount > 0) {
-            const chunksItems = data.retrieved_chunks.map((c, i) => `
-                <div class="chunk-card">
-                    <div class="chunk-card-header">
-                        <strong>#${i + 1} ${c.file_name} (${c.page_or_section})</strong>
-                        <span>Score: ${(c.score * 100).toFixed(1)}%</span>
+        const chunksCount = Array.isArray(data.retrieved_chunks) ? data.retrieved_chunks.length : 0;
+        const webSources = Array.isArray(data.web_sources) ? data.web_sources : [];
+        const webCount = webSources.length;
+
+        let evidenceInspectionHtml = "";
+        if (chunksCount > 0 || webCount > 0 || data.used_web_search) {
+            const chunksItems = chunksCount > 0
+                ? data.retrieved_chunks.map((c, i) => `
+                    <div class="chunk-card">
+                        <div class="chunk-card-header">
+                            <strong>#${i + 1} ${escapeHtml(c.file_name)} (${escapeHtml(c.page_or_section)})</strong>
+                            <span>Score: ${(c.score * 100).toFixed(1)}%</span>
+                        </div>
+                        <div>${escapeHtml((c.text || "").substring(0, 180))}...</div>
                     </div>
-                    <div>${escapeHtml(c.text.substring(0, 180))}...</div>
-                </div>
-            `).join("");
+                `).join("")
+                : `<div class="chunk-card"><div class="chunk-card-header">No document chunks retrieved.</div></div>`;
 
-            chunksInspectionHtml = `
+            const webItems = webCount > 0
+                ? webSources.map((w, i) => `
+                    <div class="web-source-card">
+                        <div class="web-source-title">#${i + 1} ${escapeHtml(w.title)}</div>
+                        <a class="web-source-url" href="${escapeHtml(w.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(w.url)}</a>
+                        <div class="web-source-snippet">${escapeHtml(w.snippet)}</div>
+                    </div>
+                `).join("")
+                : `<div class="web-source-card"><div class="web-source-snippet">${data.used_web_search ? "No web results returned." : "Web search was not invoked (answered without web)."}</div></div>`;
+
+            const webQueryLine = data.search_query
+                ? `<div class="web-query-meta">Query: ${escapeHtml(data.search_query)}</div>`
+                : "";
+
+            evidenceInspectionHtml = `
                 <div class="chunk-inspection-box">
-                    <button class="chunk-toggle-btn" onclick="this.nextElementSibling.style.display = this.nextElementSibling.style.display === 'none' ? 'flex' : 'none'">
-                        🔍 Inspect ${chunksCount} Retrieved Evidence Chunks
+                    <button class="chunk-toggle-btn" onclick="const el = this.nextElementSibling; el.style.display = el.style.display === 'none' ? 'grid' : 'none'">
+                        🔍 Inspect ${chunksCount} Doc Chunks &amp; ${webCount} Web Sources
                     </button>
-                    <div class="retrieved-chunks-list" style="display: none;">
-                        ${chunksItems}
+                    <div class="evidence-split-grid" style="display: none;">
+                        <div class="evidence-column">
+                            <div class="evidence-column-title">
+                                <span>📄 Retrieved Document Chunks</span>
+                                <span>${chunksCount}</span>
+                            </div>
+                            ${chunksItems}
+                        </div>
+                        <div class="evidence-column evidence-column-web">
+                            <div class="evidence-column-title">
+                                <span>🌐 Web Search Sources</span>
+                                <span>${webCount}</span>
+                            </div>
+                            ${webQueryLine}
+                            ${webItems}
+                        </div>
                     </div>
                 </div>
             `;
@@ -293,12 +330,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 <div>
                     <strong>AI Assistant</strong>
                     ${modelBadge}
+                    ${webBadge}
                     ${latencyBadge}
                 </div>
                 <span class="timestamp">${new Date().toLocaleTimeString()}</span>
             </div>
             <div class="message-body" style="white-space: pre-line;">${formattedAnswer}</div>
-            ${chunksInspectionHtml}
+            ${evidenceInspectionHtml}
         `;
 
         chatStream.appendChild(msgDiv);
@@ -416,7 +454,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const turnNum = chunkHistory.length - idx;
         const chunksHtml =
           entry.chunks.length === 0
-            ? `<div class="history-chunk-item"><span class="history-chunk-snippet">No chunks retrieved (blocked or empty corpus).</span></div>`
+            ? `<div class="history-chunk-item"><span class="history-chunk-snippet">No document chunks retrieved.</span></div>`
             : entry.chunks
                 .map((c, cIdx) => {
                   const scorePct =
@@ -434,19 +472,53 @@ document.addEventListener("DOMContentLoaded", () => {
                 })
                 .join("");
 
+        const webSources = Array.isArray(entry.webSources) ? entry.webSources : [];
+        const webHtml =
+          webSources.length === 0
+            ? `<div class="web-source-card"><span class="web-source-snippet">${entry.usedWebSearch ? "No web results returned." : "Web search not used (docs only)."}</span></div>`
+            : webSources
+                .map((w, wIdx) => `
+                  <div class="web-source-card">
+                    <div class="web-source-title">#${wIdx + 1} ${escapeHtmlSafe(w.title)}</div>
+                    <a class="web-source-url" href="${escapeHtmlSafe(w.url)}" target="_blank" rel="noopener noreferrer">${escapeHtmlSafe(w.url)}</a>
+                    <div class="web-source-snippet">${escapeHtmlSafe(w.snippet)}</div>
+                  </div>
+                `)
+                .join("");
+
+        const webQueryHtml = entry.searchQuery
+          ? `<div class="web-query-meta">Query: ${escapeHtmlSafe(entry.searchQuery)} (${entry.webLatencyMs ?? 0}ms)</div>`
+          : "";
+
         return `
           <div class="history-turn-card">
             <div class="history-turn-header">
               <div class="history-turn-query">Turn ${turnNum}: "${escapeHtmlSafe(entry.query)}"</div>
-              <div class="history-turn-meta">${entry.chunks.length} chunks ? ${escapeHtmlSafe(entry.time)}</div>
+              <div class="history-turn-meta">${entry.chunks.length} chunks &bull; ${webSources.length} web &bull; ${escapeHtmlSafe(entry.time)}</div>
             </div>
-            ${chunksHtml}
+            <div class="evidence-split-grid">
+              <div class="evidence-column">
+                <div class="evidence-column-title">
+                  <span>📄 Document Chunks</span>
+                  <span>${entry.chunks.length}</span>
+                </div>
+                ${chunksHtml}
+              </div>
+              <div class="evidence-column evidence-column-web">
+                <div class="evidence-column-title">
+                  <span>🌐 Web Sources</span>
+                  <span>${webSources.length}</span>
+                </div>
+                ${webQueryHtml}
+                ${webHtml}
+              </div>
+            </div>
           </div>`;
       })
       .join("");
   }
 
-  // Intercept /chat responses to record retrieved chunks per turn
+  // Intercept /chat responses to record retrieved chunks and separate web sources per turn
   const origFetch = window.fetch;
   window.fetch = async function (...args) {
     let requestQuery = "";
@@ -455,7 +527,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const url = typeof resource === "string" ? resource : resource?.url || "";
       if (url.includes("/chat") && init?.body && typeof init.body === "string") {
         const parsed = JSON.parse(init.body);
-        requestQuery = parsed.query || parsed.question || "";
+        requestQuery = parsed.message || parsed.query || parsed.question || "";
       }
     } catch (_) {}
 
@@ -467,9 +539,14 @@ document.addEventListener("DOMContentLoaded", () => {
         const cloned = response.clone();
         const data = await cloned.json();
         const chunks = Array.isArray(data.retrieved_chunks) ? data.retrieved_chunks : [];
+        const webSources = Array.isArray(data.web_sources) ? data.web_sources : [];
         chunkHistory.unshift({
           query: requestQuery || "Query",
           chunks,
+          webSources,
+          usedWebSearch: Boolean(data.used_web_search),
+          searchQuery: data.search_query || null,
+          webLatencyMs: data.web_search_latency_ms ?? null,
           time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
         });
         renderChunkHistory();
